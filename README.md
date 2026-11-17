@@ -10,6 +10,7 @@ exchange-simulator/
 │   ├── Main.java                 # Startpunkt (server, batch, demo)
 │   ├── api/                      # HTTP-API
 │   │   ├── Exchange.java         # Server på port 8080
+│   │   ├── Dashboard.java        # Serverar frontendens HTML, CSS och JavaScript
 │   │   ├── Orders.java           # POST /orders och GET /orders
 │   │   └── Trades.java           # GET /trades
 │   ├── engine/
@@ -20,6 +21,11 @@ exchange-simulator/
 │   │   └── MarketPrice.java      # Senaste pris från Yahoo Finance
 │   └── serialization/
 │       └── JsonSerializer.java
+├── web/
+│   ├── index.html               # Webbgränssnitt
+│   ├── style.css                # Layout och utseende
+│   └── app.js                   # Gränssnittets interaktioner och API-anrop
+├── start.ps1                    # Bygger och startar på Windows
 ├── data/
 │   ├── orders.json               # Aktiva ordrar i orderboken
 │   └── trades.json               # Affärshistorik
@@ -40,19 +46,35 @@ javac -d out \
   src_2/Main.java
 ```
 
+Frontendens filer i `web/` behöver inget separat byggsteg. `Dashboard.java` ingår i
+byggkommandot genom `src_2/api/*.java`. För Windows finns även startskriptet under
+**Starta frontend** nedan.
+
 ## Köra
 
 Alla kommandon använder classpath `out`:
 
 | Kommando | Vad det gör |
 |----------|-------------|
-| `java -cp out Main` | Startar HTTP-server på [http://localhost:8080](http://localhost:8080) |
+| `java -cp out Main` | Startar HTTP-server och frontend på [http://localhost:8080](http://localhost:8080) |
 | `java -cp out Main 10` | Genererar 10 slumpordrar direkt mot motorn (ingen server). Priset är senaste kursen från Yahoo Finance. |
 | `java -cp out Main --simulate 10 1000` | Startar servern, skickar ordrar via HTTP i 10 s (1 order/sek) och stänger |
 
 Priset hämtas från Yahoo Finance. Om anropet misslyckas slumpas priset mellan 95 och 105.
 
+Kör från projektroten så att servern hittar `web/` och `data/`. Stoppa den vanliga
+servern innan batchläget eller `--simulate` körs, eftersom de använder samma datafiler
+och HTTP-demon startar en egen server. Starta sedan `java -cp out Main` för att se
+resultatet i frontend.
+
+I frontend kan du lägga limitorder, se orderbok, avslutsdiagram och affärshistorik
+samt välja instrument. **Play/Pause**, **Step once** och **Order interval** styr
+webbläsarens ordergenerator. Den utgår från orderboken eller senaste avslutet, med
+startpris 100 på en tom marknad, och hämtar inte Yahoo-priser som Java-demon ovan.
+
 ### API
+
+Frontend använder samma endpoints nedan. `GET /` visar webbgränssnittet.
 
 **Hur man kan testa att lägga en order** – `POST /orders`:
 
@@ -95,6 +117,20 @@ Projektet har inget separat testramverk (JUnit m.m.). Verifiera manuellt så hä
    - `curl http://localhost:8080/trades` (tom lista eller befintlig historik)
    - Skicka en köp- och en säljorder med samma symbol och överlappande pris
    - Hämta `/trades` igen och bekräfta att en affär tillkommit
+
+5. **Frontend:** Öppna [http://localhost:8080](http://localhost:8080) medan servern körs.
+   Börja med en tom orderbok, välj AAPL och låt simuleringen vara pausad.
+   Lägg en säljorder på 12 aktier till pris 99 med konto 100001 och därefter en
+   köporder på 20 aktier till limitpris 100 med konto 100002. Kontrollera att 12
+   aktier avslutas till 99, att säljordern försvinner och att 8 aktier ligger kvar
+   som köporder till 100. Kontrollera även diagrammet, affärslistan och förklaringen
+   under **Execution details**.
+6. **Frontendens simulering:** Testa **Step once**, **Play/Pause** och **Order interval**.
+   Växla instrument och kontrollera att rätt orderbok och affärer visas. Slumporder
+   behöver inte alltid leda till avslut.
+7. **Sparade data:** Stoppa och starta servern och kontrollera att order och affärer
+   finns kvar. För ett nytt tomt test, stoppa servern och byt namn på `data/` till
+   ett ledigt säkerhetskopienamn innan du startar igen. Testdata följer inte med Git.
 
 ## Starta frontend
 
