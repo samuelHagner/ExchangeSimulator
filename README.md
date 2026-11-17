@@ -96,80 +96,14 @@ Projektet har inget separat testramverk (JUnit m.m.). Verifiera manuellt så hä
    - Skicka en köp- och en säljorder med samma symbol och överlappande pris
    - Hämta `/trades` igen och bekräfta att en affär tillkommit
 
-## Visualisering – Exchange Lab
+## Starta frontend
 
-Projektet har nu ett webbgränssnitt som använder samma Java-server och matchningsmotor.
-Gränssnittet visar orderbok med volymstaplar, senaste avslutspriser, affärshistorik och
-marknadsöversikt för AAPL, VOLV-B och ERIC-B. Du kan lägga köp- och säljorder manuellt
-och se en förklaring av avslut och kvarvarande antal.
-
-### Hämta och starta
-
-Kräver JDK 17 eller senare, med `java` och `javac` på PATH, samt en modern webbläsare.
-Inga frontendberoenden, Node.js eller separat databas behövs.
-
-```bash
-git clone https://github.com/CarlSvaerd/Itproject.git
-cd Itproject
-```
-
-På Windows, kör från PowerShell i projektmappen:
+Kör från projektroten. På Windows kan du bygga och starta servern med PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-Skriptet bygger och startar servern. På macOS/Linux används byggkommandot ovan och
-`java -cp out Main`. Projektroten är här mappen `Itproject/` som innehåller `src_2/` och `web/`.
-
-Öppna [http://localhost:8080](http://localhost:8080). Låt terminalen vara igång och
-avsluta med Ctrl+C. Om port 8080 redan används, stoppa den tidigare servern först.
-
-### Kontroller och visning
-
-- **Buy/Sell:** lägg en limitorder med pris, antal och ett sexsiffrigt konto-ID.
-- **Step once:** generera en order via API:t.
-- **Play/Pause:** starta eller pausa webbläsarens ordergenerator.
-- **Order interval:** välj hur ofta nya order genereras.
-- **Instrument:** växla mellan aktiernas orderböcker och affärer.
-
-Orderboken visar högst åtta prisnivåer per sida, diagrammet de senaste 60 avsluten
-och affärslistan de senaste 30. Sammanställningen omfattar alla sparade affärer för
-vald aktie. Diagrammets punkter är jämnt fördelade i avslutsordning, inte efter tidsavstånd.
-Data uppdateras varannan sekund och efter egna order.
-
-Webbläsarens generator utgår från orderboken eller senaste avslutet, med startpris 100
-på en tom marknad. Java-demon ovan använder däremot Yahoo-priser eller reservpriser
-mellan 95 och 105. Att blanda dessa med manuella testpriser kan ge stora hopp i diagrammet.
-Paus stoppar bara denna webbläsares generator; en redan skickad order kan slutföras.
-Förklaringen i **Execution details** gäller order som skickats från webbläsaren.
-
-### Testa en delvis fylld order
-
-Börja med en tom orderbok och pausad simulering. Välj AAPL:
-
-1. Sälj **12** aktier till pris **99**, konto **100001**.
-2. Köp **20** aktier med limitpris **100**, konto **100002**.
-3. Kontrollera att **12 aktier avslutas till 99**, att säljordern försvinner och
-   att **8 aktier ligger kvar som köporder till 100**.
-4. Kontrollera att diagrammet, affärslistan och förklaringen uppdateras.
-5. Starta om servern och kontrollera att order och affärer finns kvar.
-
-Order och affärer sparas lokalt i `data/`, som inte följer med Git. En ny kloning
-börjar därför utan våra tidigare testorder. För ett nytt tomt test: stoppa servern,
-byt namn på `data/` till ett ledigt säkerhetskopienamn och starta igen.
-
-Stoppa den vanliga servern innan batchläget eller `--simulate` körs: de använder samma
-datafiler och HTTP-demon startar en egen server. Starta sedan `java -cp out Main` igen
-för att se resultatet. Detta är en lokal utbildningssimulator utan autentisering.
-
-### Nya filer
-
-- `web/index.html` – gränssnittets struktur och texter.
-- `web/style.css` – layout, färger och typografi.
-- `web/app.js` – gränssnittets API-koppling och interaktioner.
-- `src_2/api/Dashboard.java` – serverar webbgränssnittets filer.
-- `start.ps1` – bygger och startar projektet på Windows.
-
-`Exchange.java` har också fått en route för webbgränssnittet. Den befintliga
-matchningsmotorn och dess handelslogik är oförändrade.
+På macOS/Linux bygger du enligt instruktionerna ovan och startar med `java -cp out Main`.
+Öppna sedan [http://localhost:8080](http://localhost:8080) i webbläsaren.
+Låt terminalen vara igång medan du använder gränssnittet. Stoppa servern med Ctrl+C.
