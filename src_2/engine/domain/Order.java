@@ -70,6 +70,10 @@ public class Order {
         return timestamp;
     }
 
+    public UUID getRequestId() {
+        return requestId;
+    }
+
     /**
      * Called by OrderBook.match() after each trade.
      * Note: there is no check that the result stays >= 0 –
