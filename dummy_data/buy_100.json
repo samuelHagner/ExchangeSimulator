@@ -1,0 +1,8 @@
+{
+  "request_id": "4e12a9f7-7b6d-4c1d-8a8a-0f65b5b21001",
+  "account_id": 100001,
+  "symbol": "AAPL",
+  "side": "buy",
+  "price": 100,
+  "quantity": 5
+}
