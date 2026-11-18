@@ -5,6 +5,7 @@ import engine.domain.OrderAck;
 import engine.domain.Trade;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 public final class JsonSerializer {
     private JsonSerializer() {
@@ -69,8 +70,20 @@ public final class JsonSerializer {
         return json.append("]\n").toString();
     }
 
+    public static String orderRequestToJson(UUID requestId, Order order) {
+        return "{"
+                + "\"request_id\":\"" + requestId + "\","
+                + "\"account_id\":" + order.getAccountId() + ","
+                + "\"symbol\":" + quote(order.getSymbol()) + ","
+                + "\"side\":\"" + order.getSide().name().toLowerCase(Locale.ROOT) + "\","
+                + "\"price\":" + order.getPrice() + ","
+                + "\"quantity\":" + order.getQuantity()
+                + "}";
+    }
+
     public static String orderAckToJson(OrderAck ack) {
         return "{\n"
+                + "  \"request_id\": " + (ack.getRequestId() == null ? "null" : "\"" + ack.getRequestId() + "\"") + ",\n"
                 + "  \"order_id\": \"" + ack.getOrderId() + "\",\n"
                 + "  \"account_id\": " + ack.getAccountId() + ",\n"
                 + "  \"status\": \"" + ack.getStatus().name().toLowerCase(Locale.ROOT) + "\",\n"

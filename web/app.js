@@ -173,14 +173,14 @@ async function submitOrder(which, price, quantity, account) {
   $('step').disabled = true;
 
   const selected = symbol();
-  const id = crypto.randomUUID();
+  const requestId = crypto.randomUUID();
 
   try {
-    await api('/orders', {
+    const ack = await api('/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        order_id: id,
+        request_id: requestId,
         account_id: account,
         symbol: selected,
         side: which,
@@ -190,7 +190,8 @@ async function submitOrder(which, price, quantity, account) {
     });
     await refresh();
 
-    const fills = trades.filter(trade => trade.buy_order_id === id || trade.sell_order_id === id);
+    const orderId = ack.order_id;
+    const fills = trades.filter(trade => trade.buy_order_id === orderId || trade.sell_order_id === orderId);
     const filled = fills.reduce((sum, trade) => sum + trade.quantity, 0);
     const remaining = quantity - filled;
     const details = fills.map(trade => `${trade.quantity} at ${priceText(trade.price)}`).join(', ');

@@ -75,10 +75,11 @@ public class OrderSimulator {
             while (System.nanoTime() - start < durationNanos) {
                 long eventStart = System.nanoTime();
                 Order order = generateRandomOrders(1).get(0);
+                UUID requestId = UUID.randomUUID();
                 HttpRequest request = HttpRequest.newBuilder(endpoint)
                         .header("Content-Type", "application/json; charset=utf-8")
                         .timeout(Duration.ofSeconds(5))
-                        .POST(HttpRequest.BodyPublishers.ofString(JsonSerializer.orderToJson(order)))
+                        .POST(HttpRequest.BodyPublishers.ofString(JsonSerializer.orderRequestToJson(requestId, order)))
                         .build();
 
                 try {
@@ -87,7 +88,7 @@ public class OrderSimulator {
                         throw new IOException("Order API returned HTTP " + response.statusCode()
                                 + ": " + response.body());
                     }
-                    System.out.println("Sent order " + order.getOrderId()
+                    System.out.println("Sent request " + requestId
                             + ", response HTTP " + response.statusCode()
                             + ": " + " \n" + response.body());
                 } catch (InterruptedException e) {

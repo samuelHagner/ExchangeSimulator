@@ -13,7 +13,7 @@
 // Example of a call:
 // curl -X POST http://localhost:8080/orders \
 //  -H "Content-Type: application/json" \
-//  -d '{"order_id":"...","account_id":100001,"symbol":"AAPL","side":"buy","price":100,"quantity":10}'
+//  -d '{"request_id":"...","account_id":100001,"symbol":"AAPL","side":"buy","price":100,"quantity":10}'
 //
 // curl http://localhost:8080/orders
 

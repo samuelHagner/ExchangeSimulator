@@ -67,7 +67,7 @@ public class MatchingEngine
         String rejectReason = validate(order);
         if (rejectReason != null)
         {
-            OrderAck rejected = new OrderAck(order.getOrderId(), order.getAccountId(),
+            OrderAck rejected = new OrderAck(order.getRequestId(), order.getOrderId(), order.getAccountId(),
                     OrderAck.Status.REJECTED, rejectReason, Instant.now());
 
             return new MatchResult(rejected, List.of());
@@ -89,7 +89,7 @@ public class MatchingEngine
         OrderAck.Status status = order.getRemainingQuantity() > 0
                 ? OrderAck.Status.PENDING
                 : OrderAck.Status.ACCEPTED;
-        OrderAck accepted = new OrderAck(order.getOrderId(), order.getAccountId(),
+        OrderAck accepted = new OrderAck(order.getRequestId(), order.getOrderId(), order.getAccountId(),
                 status, null, Instant.now());
 
         // 4. Persist state. Note: the files are rewritten after every order,

@@ -106,18 +106,20 @@ public final class OrdersJsonParser {
     private Order parseNewOrder() {
         Map<String, Value> fields = parseOrderFields();
         int quantity = Integer.parseInt(numberField(fields, "quantity"));
-        Value orderId = fields.get("order_id");
+        // The caller names the request. The service names the order.
+        UUID requestId = UUID.fromString(stringField(fields, "request_id"));
+        UUID orderId = UUID.randomUUID();
         Value remainingQuantity = fields.get("remaining_quantity");
         Value timestamp = fields.get("timestamp");
         return new Order(
-                orderId == null ? UUID.randomUUID() : UUID.fromString(stringValue(orderId, "order_id")),
+                orderId,
                 Integer.parseInt(numberField(fields, "account_id")),
                 stringField(fields, "symbol"),
                 Order.Side.valueOf(stringField(fields, "side").toUpperCase(Locale.ROOT)),
                 Double.parseDouble(numberField(fields, "price")),
                 quantity,
                 remainingQuantity == null ? quantity : Integer.parseInt(numberValue(remainingQuantity, "remaining_quantity")),
-                timestamp == null ? Instant.now() : Instant.parse(stringValue(timestamp, "timestamp")));
+                timestamp == null ? Instant.now() : Instant.parse(stringValue(timestamp, "timestamp")), requestId);
     }
 
     private Map<String, Value> parseOrderFields() {

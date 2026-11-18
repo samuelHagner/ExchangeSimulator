@@ -81,7 +81,7 @@ Frontend använder samma endpoints nedan. `GET /` visar webbgränssnittet.
 ```bash
 curl -X POST http://localhost:8080/orders \
   -H "Content-Type: application/json" \
-  -d '{"order_id":"550e8400-e29b-41d4-a716-446655440000","account_id":100001,"symbol":"AAPL","side":"buy","price":100,"quantity":10}'
+  -d '{"request_id":"550e8400-e29b-41d4-a716-446655440000","account_id":100001,"symbol":"AAPL","side":"buy","price":100,"quantity":10}'
 ```
 
 Svar: Ordern utskriven.

@@ -25,9 +25,15 @@ public class Order {
     private final int quantity;           // original size, always > 0
     private int remainingQuantity;        // what is still unfilled; starts equal to quantity
     private final Instant timestamp;      // when the order was created; used for time priority
+    private final UUID requestId;         // id of the POST that created this order; null for saved orders
 
     public Order(UUID orderId, int accountId, String symbol, Side side, double price, int quantity,
                  int remainingQuantity, Instant timestamp) {
+        this(orderId, accountId, symbol, side, price, quantity, remainingQuantity, timestamp, null);
+    }
+
+    public Order(UUID orderId, int accountId, String symbol, Side side, double price, int quantity,
+                 int remainingQuantity, Instant timestamp, UUID requestId) {
         this.orderId = orderId;
         this.accountId = accountId;
         this.symbol = symbol;
@@ -36,6 +42,7 @@ public class Order {
         this.quantity = quantity;
         this.remainingQuantity = remainingQuantity;
         this.timestamp = timestamp;
+        this.requestId = requestId;
     }
 
     public UUID getOrderId() {

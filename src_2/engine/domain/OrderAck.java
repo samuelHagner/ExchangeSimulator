@@ -8,18 +8,24 @@ import java.util.UUID;
 public class OrderAck {
     public enum Status { ACCEPTED, PENDING, REJECTED }
 
+    private final UUID requestId;
     private final UUID orderId;
     private final int accountId;
     private final Status status;
     private final String rejectReason;
     private final Instant timestamp;
 
-    public OrderAck(UUID orderId, int accountId, Status status, String rejectReason, Instant timestamp) {
+    public OrderAck(UUID requestId, UUID orderId, int accountId, Status status, String rejectReason, Instant timestamp) {
+        this.requestId = requestId;
         this.orderId = orderId;
         this.accountId = accountId;
         this.status = status;
         this.rejectReason = rejectReason;
         this.timestamp = timestamp;
+    }
+
+    public UUID getRequestId() {
+        return requestId;
     }
 
     public UUID getOrderId() {
