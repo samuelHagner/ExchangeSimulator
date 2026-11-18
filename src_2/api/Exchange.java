@@ -1,9 +1,10 @@
-// 1. Creates a HTTP-server on port 8080
-// 2. Makes a MatchingEngine object.
-// 3. Copies two URLs to two methods, handlePost and handleGet.
+// 1. Creates an HTTP server on port 8080, or the port given with -Dport=... at start.
+// 2. Creates one shared MatchingEngine for all requests.
+// 3. Connects three URLs to their handlers:
+//      /orders  -> Orders     (POST places an order, GET lists the order book)
+//      /trades  -> Trades     (GET returns the trade history)
+//      /        -> Dashboard  (serves the web page from web/)
 // 4. Starts the server.
-
-// When someone calls http://localhost:8080/orders the Orders is called and the same for trades.
 
 package api;
 
