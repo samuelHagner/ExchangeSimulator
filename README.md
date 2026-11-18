@@ -108,7 +108,7 @@ Svar: Skriver ut alla trades.
 Projektet har inget separat testramverk (JUnit m.m.). Verifiera manuellt så här:
 
 1. **Bygg** enligt kommandot ovan.
-2. **Batch:** `java -cp out Main 10` – kontrollera att rader skrivs ut med `ACCEPTED` och att `data/orders.json` och `data/trades.json` uppdateras.
+2. **Batch:** `java -cp out Main 10` – kontrollera att rader skrivs ut med `PENDING` för ordrar som blir kvar i orderboken, `ACCEPTED` för fullt matchade ordrar och att `data/orders.json` och `data/trades.json` uppdateras.
 3. **Server + demo:** `java -cp out Main --simulate 5 1000` – ska avslutas utan fel och logga `Sent order … HTTP 200`.
 4. **API:** Starta `java -cp out Main` i en terminal. 
 

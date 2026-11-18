@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public class OrderAck {
-    public enum Status { ACCEPTED, REJECTED }
+    public enum Status { ACCEPTED, PENDING, REJECTED }
 
     private final UUID orderId;
     private final int accountId;

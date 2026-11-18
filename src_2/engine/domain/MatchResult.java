@@ -6,12 +6,12 @@ import java.util.List;
  * MatchResult – everything MatchingEngine.place() returns for one order.
  *
  * Contains:
- *   - ack:    the order acknowledgement (spec section 2), ACCEPTED or REJECTED
+ *   - ack:    the order acknowledgement (spec section 2), ACCEPTED, PENDING, or REJECTED
  *   - trades: the trades this order produced (spec section 3)
  *
  * The trades list is empty if the order was rejected,
  * or if it was accepted but found no matching counterparty
- * (in that case the order now rests in the book).
+ * (in that case the acknowledgement is PENDING and the order rests in the book).
  *
  * Used by Main to print results and by api/Orders to build the HTTP response.
  */

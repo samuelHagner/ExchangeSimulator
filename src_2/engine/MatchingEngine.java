@@ -42,7 +42,8 @@ public class MatchingEngine
     /**
      * Validates an order, matches it in the book, and returns the result.
      * If the order is rejected, the result will contain an OrderAck with status REJECTED and a reason.
-     * If the order is accepted, the result will contain an OrderAck with status ACCEPTED and a list of trades that occurred as a result of the match.
+     * If the order is valid, the result will contain an OrderAck with status PENDING when any quantity rests in the book,
+     * or ACCEPTED when the order is fully matched, along with any trades that occurred.
      * @param order
      * @return
      * @throws IOException
@@ -59,9 +60,6 @@ public class MatchingEngine
             return new MatchResult(rejected, List.of());
         }
 
-        OrderAck accepted = new OrderAck(order.getOrderId(), order.getAccountId(),
-                OrderAck.Status.ACCEPTED, null, Instant.now());
-
         // 2. Match against the opposite side of the book.
         //    This also reduces remaining quantity on both orders
         //    and removes fully filled resting orders from the book.
@@ -73,6 +71,12 @@ public class MatchingEngine
         {
             book.addOrder(order);
         }
+
+        OrderAck.Status status = order.getRemainingQuantity() > 0
+                ? OrderAck.Status.PENDING
+                : OrderAck.Status.ACCEPTED;
+        OrderAck accepted = new OrderAck(order.getOrderId(), order.getAccountId(),
+                status, null, Instant.now());
 
         // 4. Persist state. Note: the files are rewritten after every order,
         //    which is simple but gets slower as the history grows.
