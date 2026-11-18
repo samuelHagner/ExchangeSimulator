@@ -1,19 +1,180 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exchange Lab · Market simulator</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exchange Lab · Market simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
 <body>
-<header><a class="brand" href="/"><span>EXCHANGE<span class="light"> / LAB</span></span></a><span class="status" id="connection">Connecting…</span></header>
-<main>
-<div class="intro"><div><h1>Market simulator</h1><p>Order book &amp; execution monitor</p></div><label class="instrument">Instrument<select id="symbol"><option>AAPL</option><option>VOLV-B</option><option>ERIC-B</option></select></label></div>
-<section class="metrics" aria-label="Market summary"><div><span>LAST TRADE</span><strong id="last">—</strong></div><div><span>BEST BID</span><strong class="buy" id="bid">—</strong></div><div><span>BEST ASK</span><strong class="sell" id="ask">—</strong></div><div><span>SPREAD</span><strong id="spread">—</strong></div><div><span>SHARES TRADED</span><strong id="volume">0</strong></div></section>
-<div class="workspace"><div class="market">
-<section class="panel book"><div class="panel-heading"><div><h2>Order book</h2></div><span class="tag">Price–time priority</span></div><div class="book-grid"><div><h3 class="buy">Buy orders <span>Highest price first</span></h3><div class="table-head"><span>PRICE</span><span>SHARES</span><span>ORDERS</span></div><div id="bids"></div></div><div><h3 class="sell">Sell orders <span>Lowest price first</span></h3><div class="table-head"><span>PRICE</span><span>SHARES</span><span>ORDERS</span></div><div id="asks"></div></div></div><p class="footnote">Bars show shares at each price. Orders at the same price are filled oldest first.</p></section>
-<section class="panel"><div class="panel-heading"><div><h2>Execution price</h2></div><span class="tag">Last 60 trades</span></div><div id="chart" class="chart"></div><p class="footnote">Each point is an executed trade, spaced by sequence. Prices are simulated, not live quotes.</p></section>
-<section class="panel"><div class="panel-heading"><div><h2>Trade tape</h2></div><span id="trade-count" class="tag">0 trades</span></div><div class="tape-wrap"><table><thead><tr><th>TIME</th><th>PRICE</th><th>SHARES</th><th>BUY ACCOUNT</th><th>SELL ACCOUNT</th></tr></thead><tbody id="tape"></tbody></table></div></section>
-</div><aside>
-<section class="panel ticket"><h2>Limit order</h2><p class="help">Choose the most you’ll pay, or the least you’ll accept.</p><form id="order-form"><div class="side-toggle"><button type="button" id="buy-side" aria-pressed="true">Buy</button><button type="button" id="sell-side" aria-pressed="false">Sell</button></div><label>Limit price<input id="price" type="number" min="0.01" step="0.01" value="100" required></label><label>Shares<input id="quantity" type="number" min="1" max="2147483647" step="1" value="20" required></label><label>Account ID<input id="account" type="number" min="100000" max="999999" step="1" value="100001" required></label><button class="primary" id="submit" type="submit">Submit buy order ↗</button></form><p class="help">Orders use the selected instrument and persist when you restart the server.</p></section>
-<section class="panel lesson"><h2>Execution details</h2><p id="explanation" role="status" aria-live="polite">Submit an order to see how the engine matches it. Unfilled shares stay in the order book.</p></section>
-<section class="panel"><h2>Simulation</h2><p class="help">Generate orders around the current market, starting at 100 in an empty book.</p><div class="simulation"><button id="play">▶ Play</button><button id="step">Step once →</button></div><label>Order interval<select id="speed"><option value="2000">2 seconds · slow</option><option value="1000">1 second · normal</option><option value="500">0.5 seconds · fast</option></select></label><p class="help" id="sim-status">Paused · controls affect this browser’s generator.</p></section>
-</aside></div>
-<footer><span>EXCHANGE LAB</span><span>Local simulator · Prices are not live quotes</span></footer>
-</main></body></html>
+  <header>
+    <a class="brand" href="/">
+      <span>EXCHANGE<span class="light"> / LAB</span></span>
+    </a>
+    <span class="status" id="connection">Connecting…</span>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Market simulator</h1>
+        <p>Order book &amp; execution monitor</p>
+      </div>
+      <label class="instrument">
+        Instrument
+        <select id="symbol">
+          <option>AAPL</option>
+          <option>VOLV-B</option>
+          <option>ERIC-B</option>
+        </select>
+      </label>
+    </div>
+
+    <section class="metrics" aria-label="Market summary">
+      <div>
+        <span>LAST TRADE</span>
+        <strong id="last">—</strong>
+      </div>
+      <div>
+        <span>BEST BID</span>
+        <strong class="buy" id="bid">—</strong>
+      </div>
+      <div>
+        <span>BEST ASK</span>
+        <strong class="sell" id="ask">—</strong>
+      </div>
+      <div>
+        <span>SPREAD</span>
+        <strong id="spread">—</strong>
+      </div>
+      <div>
+        <span>SHARES TRADED</span>
+        <strong id="volume">0</strong>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="market">
+        <section class="panel book">
+          <div class="panel-heading">
+            <div>
+              <h2>Order book</h2>
+            </div>
+            <span class="tag">Price–time priority</span>
+          </div>
+          <div class="book-grid">
+            <div>
+              <h3 class="buy">Buy orders <span>Highest price first</span></h3>
+              <div class="table-head">
+                <span>PRICE</span>
+                <span>SHARES</span>
+                <span>ORDERS</span>
+              </div>
+              <div id="bids"></div>
+            </div>
+            <div>
+              <h3 class="sell">Sell orders <span>Lowest price first</span></h3>
+              <div class="table-head">
+                <span>PRICE</span>
+                <span>SHARES</span>
+                <span>ORDERS</span>
+              </div>
+              <div id="asks"></div>
+            </div>
+          </div>
+          <p class="footnote">Bars show shares at each price. Orders at the same price are filled oldest first.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Execution price</h2>
+            </div>
+            <span class="tag">Last 60 trades</span>
+          </div>
+          <div id="chart" class="chart"></div>
+          <p class="footnote">Each point is an executed trade, spaced by sequence. Prices are simulated, not live quotes.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Trade tape</h2>
+            </div>
+            <span id="trade-count" class="tag">0 trades</span>
+          </div>
+          <div class="tape-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>TIME</th>
+                  <th>PRICE</th>
+                  <th>SHARES</th>
+                  <th>BUY ACCOUNT</th>
+                  <th>SELL ACCOUNT</th>
+                </tr>
+              </thead>
+              <tbody id="tape"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="panel ticket">
+          <h2>Limit order</h2>
+          <p class="help">Choose the most you’ll pay, or the least you’ll accept.</p>
+          <form id="order-form">
+            <div class="side-toggle">
+              <button type="button" id="buy-side" aria-pressed="true">Buy</button>
+              <button type="button" id="sell-side" aria-pressed="false">Sell</button>
+            </div>
+            <label>
+              Limit price
+              <input id="price" type="number" min="0.01" step="0.01" value="100" required>
+            </label>
+            <label>
+              Shares
+              <input id="quantity" type="number" min="1" max="2147483647" step="1" value="20" required>
+            </label>
+            <label>
+              Account ID
+              <input id="account" type="number" min="100000" max="999999" step="1" value="100001" required>
+            </label>
+            <button class="primary" id="submit" type="submit">Submit buy order ↗</button>
+          </form>
+          <p class="help">Orders use the selected instrument and persist when you restart the server.</p>
+        </section>
+
+        <section class="panel lesson">
+          <h2>Execution details</h2>
+          <p id="explanation" role="status" aria-live="polite">Submit an order to see how the engine matches it. Unfilled shares stay in the order book.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Simulation</h2>
+          <p class="help">Generate orders around the current market, starting at 100 in an empty book.</p>
+          <div class="simulation">
+            <button id="play">▶ Play</button>
+            <button id="step">Step once →</button>
+          </div>
+          <label>
+            Order interval
+            <select id="speed">
+              <option value="2000">2 seconds · slow</option>
+              <option value="1000">1 second · normal</option>
+              <option value="500">0.5 seconds · fast</option>
+            </select>
+          </label>
+          <p class="help" id="sim-status">Paused · controls affect this browser’s generator.</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer>
+      <span>EXCHANGE LAB</span>
+      <span>Local simulator · Prices are not live quotes</span>
+    </footer>
+  </main>
+</body>
+</html>
