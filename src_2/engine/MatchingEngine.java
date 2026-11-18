@@ -13,6 +13,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import serialization.JsonSerializer;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * MatchingEngine – the core of the exchange simulator.
@@ -28,6 +31,7 @@ public class MatchingEngine
 {
     private final OrderBook book = new OrderBook();// loads data/orders.json on creation
     private final List<Trade> trades = new ArrayList<>();
+    private final Set<UUID> seenOrderIds = new HashSet<>();
 
     public MatchingEngine() throws IOException
     {
@@ -36,6 +40,15 @@ public class MatchingEngine
         if (Files.exists(tradesPath))
         {
             trades.addAll(OrdersJsonParser.parseTrades(Files.readString(tradesPath)));
+        }
+        // Remember all order ids already used, so duplicates are rejected even after a restart.
+        // Active orders are in the book; fully filled ones only appear in the trade history.
+        for (Order o : book.getBuyOrders())  seenOrderIds.add(o.getOrderId());
+        for (Order o : book.getSellOrders()) seenOrderIds.add(o.getOrderId());
+        for (Trade t : trades)
+        {
+            seenOrderIds.add(t.getBuyOrderId());
+            seenOrderIds.add(t.getSellOrderId());
         }
     }
 
@@ -60,6 +73,7 @@ public class MatchingEngine
             return new MatchResult(rejected, List.of());
         }
 
+        seenOrderIds.add(order.getOrderId()); // reserve the id once the order is accepted
         // 2. Match against the opposite side of the book.
         //    This also reduces remaining quantity on both orders
         //    and removes fully filled resting orders from the book.
@@ -98,6 +112,8 @@ public class MatchingEngine
      */
     private String validate(Order order)
     {
+        if (order.getOrderId() == null)                                     return "order_id is missing";
+        if (seenOrderIds.contains(order.getOrderId()))                      return "duplicate order_id";
         if (order.getAccountId() < 100000 || order.getAccountId() > 999999) return "account_id must have 6 digits";
         if (order.getSymbol() == null || order.getSymbol().isBlank())       return "symbol is missing";
         if (order.getPrice() <= 0)                                          return "price must be > 0";
