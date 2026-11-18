@@ -41,7 +41,7 @@ public class MatchingEngine
         {
             trades.addAll(OrdersJsonParser.parseTrades(Files.readString(tradesPath)));
         }
-        // Remember all order ids already used, so duplicates are rejected even after a restart.
+        // Remember all order ids already used, so duplicates are rejected even after a restart. - Från nya specsen :)
         // Active orders are in the book; fully filled ones only appear in the trade history.
         for (Order o : book.getBuyOrders())  seenOrderIds.add(o.getOrderId());
         for (Order o : book.getSellOrders()) seenOrderIds.add(o.getOrderId());
