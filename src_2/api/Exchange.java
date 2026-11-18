@@ -19,7 +19,9 @@ public class Exchange
     public HttpServer start() throws IOException
     {
         // Create the server and one shared matching engine for all requests
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        // Port can be chosen at start: java -Dport=9090 -cp out Main (default 8080)
+        int port = Integer.getInteger("port", 8080);
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         MatchingEngine matchingEngine = new MatchingEngine();
 
         // Handler for placing and reading orders
@@ -35,8 +37,8 @@ public class Exchange
         server.createContext("/", new Dashboard());
 
         server.start();
-        
-        System.out.println("Listening on http://localhost:8080");
+
+        System.out.println("Listening on http://localhost:" + port);
         return server;
     }
 }
