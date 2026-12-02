@@ -57,9 +57,10 @@ public class MatchingEngine
      * If the order is rejected, the result will contain an OrderAck with status REJECTED and a reason.
      * If the order is valid, the result will contain an OrderAck with status PENDING when any quantity rests in the book,
      * or ACCEPTED when the order is fully matched, along with any trades that occurred.
-     * @param order
-     * @return
-     * @throws IOException
+     *
+     * @param order the order to validate and match
+     * @return the acknowledgement and any trades this order produced
+     * @throws IOException if the order book or trade history cannot be written
      */
     public MatchResult place(Order order) throws IOException
     {
@@ -108,6 +109,7 @@ public class MatchingEngine
     /**
      * Checks the order against the spec.
      *
+     * @param order the order to check
      * @return a reject reason, or null if the order is valid
      */
     private String validate(Order order)

@@ -1,4 +1,4 @@
-// Accepted or rejected with enum and says reason.
+// Accepted, pending or rejected with enum and says reason.
 
 package engine.domain;
 

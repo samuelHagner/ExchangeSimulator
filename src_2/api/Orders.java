@@ -120,7 +120,7 @@ public class Orders
         try {
             // Turn JSON into an Order, then let the engine validate and match it
             Order order = OrdersJsonParser.parseNewOrder(orderJson);
-            MatchResult result = matchingEngine.place(order); // Do something with the result, e.g., log it or send it back to the client
+            MatchResult result = matchingEngine.place(order);
 
             if (result.getAck().getStatus() == OrderAck.Status.REJECTED) {
                 // Engine rejected the order, for example, bad fields and so on.

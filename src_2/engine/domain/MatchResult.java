@@ -16,7 +16,7 @@ import java.util.List;
  * Used by Main to print results and by api/Orders to build the HTTP response.
  */
 public class MatchResult {
-    private final OrderAck ack;          // accepted or rejected, with reason if rejected
+    private final OrderAck ack;          // accepted pending or rejected, with reason if rejected
     private final List<Trade> trades;    // only the NEW trades from this order, not the full history
 
     public MatchResult(OrderAck ack, List<Trade> trades) {
