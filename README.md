@@ -1,6 +1,9 @@
 # Exchange Simulator
 
-En handelssimulator.
+En handelssimulator. Programmet tar emot köp- och säljordrar, matchar dem mot varandra och sparar resultatet i två JSON-filer i mappen `data/`:
+
+- `data/orders.json` – aktiva ordrar som ligger kvar i orderboken och väntar på en motpart.
+- `data/trades.json` – genomförda affärer där en köp- och en säljorder har matchats.
 
 ## Projektstruktur
 
@@ -9,7 +12,7 @@ exchange-simulator/
 ├── src_2/
 │   ├── Main.java                 # Startpunkt (server, batch, demo)
 │   ├── api/                      # HTTP-API
-│   │   ├── Exchange.java         # Server på port 8080
+│   │   ├── Exchange.java         # HTTP-server på port 8080
 │   │   ├── Dashboard.java        # Serverar frontendens HTML, CSS och JavaScript
 │   │   ├── Orders.java           # POST /orders och GET /orders
 │   │   └── Trades.java           # GET /trades
@@ -32,9 +35,9 @@ exchange-simulator/
 └── out/                          # Kompilerade klasser (skapas vid build)
 ```
 
-## Bygga
+## Förberedelser
 
-Kör från projektroten `exchange-simulator/`:
+Öppna en terminal i projektmappen `exchange-simulator` och kompilera koden:
 
 ```bash
 javac -d out \
@@ -46,100 +49,109 @@ javac -d out \
   src_2/Main.java
 ```
 
-Frontendens filer i `web/` behöver inget separat byggsteg. `Dashboard.java` ingår i
-byggkommandot genom `src_2/api/*.java`. För Windows finns även startskriptet under
-**Starta frontend** nedan.
-
-## Köra
-
-Alla kommandon använder classpath `out`:
-
-| Kommando | Vad det gör |
-|----------|-------------|
-| `java -cp out Main` | Startar HTTP-server och frontend på [http://localhost:8080](http://localhost:8080) |
-| `java -cp out Main 10` | Genererar 10 slumpordrar direkt mot motorn (ingen server). Priset är senaste kursen från Yahoo Finance. |
-| `java -cp out Main --simulate 10 1000` | Startar servern, skickar ordrar via HTTP i 10 s (1 order/sek) och stänger |
-
-Priset hämtas från Yahoo Finance. Om anropet misslyckas slumpas priset mellan 95 och 105.
-
-Kör från projektroten så att servern hittar `web/` och `data/`. Stoppa den vanliga
-servern innan batchläget eller `--simulate` körs, eftersom de använder samma datafiler
-och HTTP-demon startar en egen server. Starta sedan `java -cp out Main` för att se
-resultatet i frontend.
-
-I frontend kan du lägga limitorder, se orderbok, avslutsdiagram och affärshistorik
-samt välja instrument. **Play/Pause**, **Step once** och **Order interval** styr
-webbläsarens ordergenerator. Den utgår från orderboken eller senaste avslutet, med
-startpris 100 på en tom marknad, och hämtar inte Yahoo-priser som Java-demon ovan.
-
-### API
-
-Frontend använder samma endpoints nedan. `GET /` visar webbgränssnittet.
-
-**Hur man kan testa att lägga en order** – `POST /orders`:
-
-```bash
-curl -X POST http://localhost:8080/orders \
-  -H "Content-Type: application/json" \
-  -d '{"request_id":"550e8400-e29b-41d4-a716-446655440000","account_id":100001,"symbol":"AAPL","side":"buy","price":100,"quantity":10}'
-```
-
-Svar: Ordern utskriven.
-
-**Hämta orderboken** – `GET /orders`:
-
-```bash
-curl http://localhost:8080/orders
-```
-
-Svar: Skriver ut orderboken i JSON. Om ingen order ligger i boken returneras `[]`.
-
-**Hämta affärer** – `GET /trades`:
-
-```bash
-curl http://localhost:8080/trades
-```
-
-Svar: Skriver ut alla trades.
-
-
-## Testa
-
-Projektet har inget separat testramverk (JUnit m.m.). Verifiera manuellt så här:
-
-1. **Bygg** enligt kommandot ovan.
-2. **Batch:** `java -cp out Main 10` – kontrollera att rader skrivs ut med `PENDING` för ordrar som blir kvar i orderboken, `ACCEPTED` för fullt matchade ordrar och att `data/orders.json` och `data/trades.json` uppdateras.
-3. **Server + demo:** `java -cp out Main --simulate 5 1000` – ska avslutas utan fel och logga `Sent order … HTTP 200`.
-4. **API:** Starta `java -cp out Main` i en terminal. 
-
-    I en annan terminal:
-   - `curl http://localhost:8080/orders` (aktiva ordrar, eller `[]`)
-   - `curl http://localhost:8080/trades` (tom lista eller befintlig historik)
-   - Skicka en köp- och en säljorder med samma symbol och överlappande pris
-   - Hämta `/trades` igen och bekräfta att en affär tillkommit
-
-5. **Frontend:** Öppna [http://localhost:8080](http://localhost:8080) medan servern körs.
-   Börja med en tom orderbok, välj AAPL och låt simuleringen vara pausad.
-   Lägg en säljorder på 12 aktier till pris 99 med konto 100001 och därefter en
-   köporder på 20 aktier till limitpris 100 med konto 100002. Kontrollera att 12
-   aktier avslutas till 99, att säljordern försvinner och att 8 aktier ligger kvar
-   som köporder till 100. Kontrollera även diagrammet, affärslistan och förklaringen
-   under **Execution details**.
-6. **Frontendens simulering:** Testa **Step once**, **Play/Pause** och **Order interval**.
-   Växla instrument och kontrollera att rätt orderbok och affärer visas. Slumporder
-   behöver inte alltid leda till avslut.
-7. **Sparade data:** Stoppa och starta servern och kontrollera att order och affärer
-   finns kvar. För ett nytt tomt test, stoppa servern och byt namn på `data/` till
-   ett ledigt säkerhetskopienamn innan du startar igen. Testdata följer inte med Git.
-
-## Starta frontend
-
-Kör från projektroten. På Windows kan du bygga och starta servern med PowerShell:
+På Windows kan du i stället köra `start.ps1`, som både kompilerar koden och startar HTTP-servern. Det ersätter då kompileringen ovan och Terminal 1 nedan:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-På macOS/Linux bygger du enligt instruktionerna ovan och startar med `java -cp out Main`.
-Öppna sedan [http://localhost:8080](http://localhost:8080) i webbläsaren.
-Låt terminalen vara igång medan du använder gränssnittet. Stoppa servern med Ctrl+C.
+## 1. Kör via terminalen (utan webbgränssnitt)
+
+Här använder du två terminalfönster: ett som kör den inbyggda HTTP-servern i Java och ett som skickar anrop till den med `curl`.
+
+**Terminal 1 – Starta HTTP-servern**
+
+Kör från mappen `exchange-simulator` och låt terminalen vara öppen (stoppa med Ctrl+C):
+
+```bash
+java -cp out Main
+```
+
+När HTTP-servern är igång skrivs `Listening on http://localhost:8080` ut.
+
+**Terminal 2 – Skicka ordrar och läs av resultatet**
+
+Öppna en ny terminal och kör kommandona nedan i tur och ordning.
+
+1. Lägg en säljorder som väntar i orderboken på en köpare:
+
+```bash
+curl -X POST http://localhost:8080/orders \
+  -H "Content-Type: application/json" \
+  -d '{"request_id":"11111111-1111-4111-8111-111111111111","account_id":100001,"symbol":"AAPL","side":"sell","price":100,"quantity":10}'
+```
+
+Om det inte redan finns någon köporder med pris `100` eller högre får du tillbaka `"status": "pending"`, vilket betyder att ordern nu ligger i orderboken. Fältet `order_id` i svaret är det unika id som programmet skapade för ordern.
+
+2. Lägg en köporder till samma pris så att den matchas mot säljordern:
+
+```bash
+curl -X POST http://localhost:8080/orders \
+  -H "Content-Type: application/json" \
+  -d '{"request_id":"22222222-2222-4222-8222-222222222222","account_id":100002,"symbol":"AAPL","side":"buy","price":100,"quantity":10}'
+```
+
+Du får tillbaka `"status": "accepted"`, vilket betyder att alla 10 aktier gick till avslut.
+
+3. Visa genomförda affärer (läser `data/trades.json`):
+
+```bash
+curl http://localhost:8080/trades
+```
+
+I svaret ser du den nya affären med `trade_id`, priset `100`, antalet `10` samt köparens och säljarens `order_id` och kontonummer.
+
+4. Visa aktiva ordrar som ligger kvar i orderboken (läser `data/orders.json`):
+
+```bash
+curl http://localhost:8080/orders
+```
+
+Efter de två ordrarna ovan blir svaret `[]`, eftersom båda ordrarna matchades helt och inga aktier finns kvar i orderboken. En order som ännu inte har matchats mot någon motpart syns här.
+
+**Återställa till tom orderbok och tom affärshistorik**
+
+Om `data/orders.json` redan innehåller gamla ordrar kan säljordern på pris `100` matchas mot dem i stället. Om du vill börja om från noll, stoppa HTTP-servern med Ctrl+C och rensa båda JSON-filerna i mappen `exchange-simulator`:
+
+```bash
+printf '[]\n' > data/orders.json
+printf '[]\n' > data/trades.json
+```
+
+Starta sedan HTTP-servern igen och kör `curl`-kommandona på nytt.
+
+## 2. Kör med webbgränssnittet
+
+**Terminal 1 – Starta HTTP-servern**
+
+Kör från mappen `exchange-simulator` och låt terminalen vara öppen (stoppa med Ctrl+C):
+
+```bash
+java -cp out Main
+```
+
+Öppna sedan [http://localhost:8080](http://localhost:8080) i webbläsaren. Sidan laddas från den lokala HTTP-servern och hämtar automatiskt aktuella ordrar och affärer därifrån.
+
+- Lägg först en säljorder med kontonummer `100001`. Sätt priset till lägsta säljpris i orderboken, eller `100` om orderboken är tom.
+
+- Lägg därefter en köporder med kontonummer `100002` och ett pris som är minst lika högt. Affären visas då i affärslistan längst ner och sammanfattas under **Execution details**.
+
+- För att testa med två olika användare kan du öppna [http://localhost:8080](http://localhost:8080) i två webbläsarfönster och använda olika kontonummer, till exempel `100001` i det ena och `100002` i det andra.
+
+- Knappen **Play** i sidopanelen startar en enkel generator i webbläsaren som automatiskt lägger slumpordrar runt det aktuella priset i orderboken. HTTP-servern måste fortfarande vara igång i terminalen.
+
+## Andra startlägen
+
+Båda kommandona nedan läser och skriver till samma JSON-filer (`data/orders.json` och `data/trades.json`) som HTTP-servern. Stoppa därför HTTP-servern med Ctrl+C innan du kör dem.
+
+```bash
+java -cp out Main 10
+```
+
+Skapar och matchar 10 slumpordrar direkt i Java-programmet, utan att starta någon HTTP-server. Priset hämtas från Yahoo Finance, eller slumpas mellan 95 och 105 om Yahoo inte går att nå.
+
+```bash
+java -cp out Main --simulate 10 1000
+```
+
+Startar tillfälligt HTTP-servern, skickar en slumporder per sekund via HTTP i 10 sekunder och stänger sedan ner den automatiskt.
