@@ -98,7 +98,7 @@ public class OrderSimulator {
                     Thread.currentThread().interrupt();
                     return;
                 } catch (IOException e) {
-                    throw new UncheckedIOException("Failed to send order " + order.getOrderId(), e);
+                    throw new UncheckedIOException("Failed to send request " + requestId, e);
                 }
 
                 long remainingInterval = intervalNanos - (System.nanoTime() - eventStart);
