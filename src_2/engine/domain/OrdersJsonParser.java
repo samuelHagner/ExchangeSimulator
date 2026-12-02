@@ -151,7 +151,8 @@ public final class OrdersJsonParser {
     }
 
     /**
-     * Parses a new-order object and supplies service-generated defaults where needed.
+     * Parses a new-order object. The caller supplies request_id. The service
+     * creates the order id, and remaining quantity starts equal to quantity.
      *
      * @return the parsed order
      */
@@ -161,7 +162,6 @@ public final class OrdersJsonParser {
         // The caller names the request. The service names the order.
         UUID requestId = UUID.fromString(stringField(fields, "request_id"));
         UUID orderId = UUID.randomUUID();
-        Value remainingQuantity = fields.get("remaining_quantity");
         Value timestamp = fields.get("timestamp");
         return new Order(
                 orderId,
@@ -170,7 +170,7 @@ public final class OrdersJsonParser {
                 Order.Side.valueOf(stringField(fields, "side").toUpperCase(Locale.ROOT)),
                 Double.parseDouble(numberField(fields, "price")),
                 quantity,
-                remainingQuantity == null ? quantity : Integer.parseInt(numberValue(remainingQuantity, "remaining_quantity")),
+                quantity,
                 timestamp == null ? Instant.now() : Instant.parse(stringValue(timestamp, "timestamp")), requestId);
     }
 
