@@ -5,6 +5,10 @@ package engine.domain;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * OrderAck – the order acknowledgement returned by MatchingEngine.place().
+ * 
+ */
 public class OrderAck {
     public enum Status { ACCEPTED, PENDING, REJECTED }
 

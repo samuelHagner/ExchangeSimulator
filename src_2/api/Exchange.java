@@ -11,12 +11,33 @@ package api;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import engine.MatchingEngine;
-
 import java.io.IOException;
 import java.net.InetSocketAddress;
 
+
+/**
+ * Exchange - creates and starts the HTTP server for the exchange simulator.
+ *
+ * The server routes order requests to {@link Orders}, trade-history requests
+ * to {@link Trades}, and dashboard asset requests to {@link Dashboard}. All
+ * order requests share one {@link MatchingEngine} instance.
+ */
 public class Exchange
 {
+    /** Creates an exchange server launcher. */
+    public Exchange()
+    {
+    }
+
+    /**
+     * Creates and starts the HTTP server.
+     *
+     * The port is read from the {@code port} system property and defaults to
+     * {@code 8080}.
+     *
+     * @return the started server
+     * @throws IOException if the server cannot be created or the matching engine cannot be initialized
+     */
     public HttpServer start() throws IOException
     {
         // Create the server and one shared matching engine for all requests

@@ -8,18 +8,40 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Parses persisted orders, trade history, and new-order request bodies from
+ * JSON to Java objects. Also used by Orders to serialize new-order requests to JSON.
+ */
 public final class OrdersJsonParser {
     private final String json;
     private int index;
 
+    /**
+     * Creates a parser positioned at the beginning of the supplied JSON text.
+     *
+     * @param json JSON text to parse
+     */
     private OrdersJsonParser(String json) {
         this.json = json;
     }
 
+    /**
+     * Parses a JSON array of persisted orders.
+     *
+     * @param json JSON array containing persisted orders
+     * @return the parsed orders, or an empty list for blank input
+     */
     static List<Order> parse(String json) {
         return new OrdersJsonParser(json).parseOrders();
     }
 
+    /**
+     * Parses one new-order request, rejecting any content after the JSON object.
+     *
+     * @param json JSON object describing a new order
+     * @return the parsed order
+     * @throws IllegalArgumentException if the JSON is malformed or has trailing content
+     */
     public static Order parseNewOrder(String json) {
         OrdersJsonParser parser = new OrdersJsonParser(json);
         parser.skipWhitespace();
@@ -30,6 +52,14 @@ public final class OrdersJsonParser {
         }
         return order;
     }
+
+    /**
+     * Parses a JSON array of trades, returning an empty list for blank input.
+     *
+     * @param json JSON array containing trades
+     * @return the parsed Trade objects, or an empty list for blank input
+     * @throws IllegalArgumentException if the JSON is malformed or has trailing content
+     */
     public static List<Trade> parseTrades(String json) {
         OrdersJsonParser parser = new OrdersJsonParser(json);
         List<Trade> trades = new ArrayList<>();
@@ -54,6 +84,12 @@ public final class OrdersJsonParser {
         return trades;
     }
 
+    /**
+     * Converts parsed trade fields into a {@link Trade}.
+     *
+     * @param fields parsed trade fields
+     * @return the trade represented by the fields
+     */
     private static Trade toTrade(Map<String, Value> fields) {
         return new Trade(
                 UUID.fromString(stringField(fields, "trade_id")),
@@ -67,6 +103,12 @@ public final class OrdersJsonParser {
                 Instant.parse(stringField(fields, "timestamp")),
                 Integer.parseInt(numberField(fields, "remaining_quantity")));
     }
+
+    /**
+     * Parses the complete JSON array of persisted orders.
+     *
+     * @return the parsed orders, or an empty list for blank input
+     */
     private List<Order> parseOrders() {
         List<Order> orders = new ArrayList<>();
         skipWhitespace();
@@ -90,6 +132,11 @@ public final class OrdersJsonParser {
         return orders;
     }
 
+    /**
+     * Converts the next persisted-order object into an {@link Order}.
+     *
+     * @return the parsed order
+     */
     private Order parseOrder() {
         Map<String, Value> fields = parseOrderFields();
         return new Order(
@@ -103,6 +150,11 @@ public final class OrdersJsonParser {
                 Instant.parse(stringField(fields, "timestamp")));
     }
 
+    /**
+     * Parses a new-order object and supplies service-generated defaults where needed.
+     *
+     * @return the parsed order
+     */
     private Order parseNewOrder() {
         Map<String, Value> fields = parseOrderFields();
         int quantity = Integer.parseInt(numberField(fields, "quantity"));
@@ -122,6 +174,11 @@ public final class OrdersJsonParser {
                 timestamp == null ? Instant.now() : Instant.parse(stringValue(timestamp, "timestamp")), requestId);
     }
 
+    /**
+     * Parses one JSON object into a map of field names and typed values.
+     *
+     * @return the parsed object fields
+     */
     private Map<String, Value> parseOrderFields() {
         Map<String, Value> fields = new HashMap<>();
         expect('{');
@@ -143,6 +200,11 @@ public final class OrdersJsonParser {
         return fields;
     }
 
+    /**
+     * Parses the next JSON string or numeric value.
+     *
+     * @return the parsed value
+     */
     private Value parseValue() {
         if (index < json.length() && json.charAt(index) == '"') {
             return new Value(parseString(), true);
@@ -161,6 +223,12 @@ public final class OrdersJsonParser {
         return new Value(value, false);
     }
 
+    /**
+     * Parses a JSON string, decoding its supported escape sequences.
+     *
+     * @return the decoded string
+     * @throws IllegalArgumentException if the string or an escape sequence is malformed
+     */
     private String parseString() {
         expect('"');
         StringBuilder value = new StringBuilder();
@@ -210,6 +278,12 @@ public final class OrdersJsonParser {
         throw error("Unterminated string");
     }
 
+    /**
+     * Parses the four hexadecimal digits following a JSON Unicode escape.
+     *
+     * @return the decoded character
+     * @throws IllegalArgumentException if the escape is incomplete or invalid
+     */
     private char parseUnicodeEscape() {
         if (index + 4 > json.length()) {
             throw error("Incomplete Unicode escape");
@@ -223,6 +297,14 @@ public final class OrdersJsonParser {
         }
     }
 
+    /**
+     * Returns a required string field, rejecting missing or non-string values.
+     *
+     * @param fields parsed object fields
+     * @param name required field name
+     * @return the field value
+     * @throws IllegalArgumentException if the field is missing or is not a string
+     */
     private static String stringField(Map<String, Value> fields, String name) {
         Value value = required(fields, name);
         if (!value.string()) {
@@ -231,11 +313,27 @@ public final class OrdersJsonParser {
         return value.text();
     }
 
+    /**
+     * Returns a required numeric field as text, rejecting missing or string values.
+     *
+     * @param fields parsed object fields
+     * @param name required field name
+     * @return the numeric value as text
+     * @throws IllegalArgumentException if the field is missing or is a string
+     */
     private static String numberField(Map<String, Value> fields, String name) {
         Value value = required(fields, name);
         return numberValue(value, name);
     }
 
+    /**
+     * Returns a string value, rejecting values parsed as JSON numbers.
+     *
+     * @param value parsed value
+     * @param name field name used in the error message
+     * @return the string content
+     * @throws IllegalArgumentException if the value is not a JSON string
+     */
     private static String stringValue(Value value, String name) {
         if (!value.string()) {
             throw new IllegalArgumentException("Expected string field: " + name);
@@ -243,6 +341,14 @@ public final class OrdersJsonParser {
         return value.text();
     }
 
+    /**
+     * Returns a numeric value as text, rejecting values parsed as JSON strings.
+     *
+     * @param value parsed value
+     * @param name field name used in the error message
+     * @return the numeric content as text
+     * @throws IllegalArgumentException if the value is a JSON string
+     */
     private static String numberValue(Value value, String name) {
         if (value.string()) {
             throw new IllegalArgumentException("Expected numeric field: " + name);
@@ -250,6 +356,14 @@ public final class OrdersJsonParser {
         return value.text();
     }
 
+    /**
+     * Looks up a required field or throws if it is absent.
+     *
+     * @param fields parsed object fields
+     * @param name required field name
+     * @return the parsed field value
+     * @throws IllegalArgumentException if the field is absent
+     */
     private static Value required(Map<String, Value> fields, String name) {
         Value value = fields.get(name);
         if (value == null) {
@@ -258,12 +372,21 @@ public final class OrdersJsonParser {
         return value;
     }
 
+    /**
+     * Advances past JSON whitespace characters from the current position.
+     */
     private void skipWhitespace() {
         while (index < json.length() && " \t\r\n".indexOf(json.charAt(index)) >= 0) {
             index++;
         }
     }
 
+    /**
+     * Consumes the expected character if present.
+     *
+     * @param expected character to consume
+     * @return {@code true} if the character was present and consumed; otherwise {@code false}
+     */
     private boolean consume(char expected) {
         if (index < json.length() && json.charAt(index) == expected) {
             index++;
@@ -272,12 +395,24 @@ public final class OrdersJsonParser {
         return false;
     }
 
+    /**
+     * Requires and consumes the expected character.
+     *
+     * @param expected character that must be present
+     * @throws IllegalArgumentException if the character does not match
+     */
     private void expect(char expected) {
         if (!consume(expected)) {
             throw error("Expected '" + expected + "'");
         }
     }
 
+    /**
+     * Creates a parse exception that includes the current input position.
+     *
+     * @param message description of the parse error
+     * @return a position-aware parse exception
+     */
     private IllegalArgumentException error(String message) {
         return new IllegalArgumentException(message + " at position " + index);
     }
@@ -286,15 +421,31 @@ public final class OrdersJsonParser {
         private final String text;
         private final boolean string;
 
+        /**
+         * Stores a parsed value and whether it originated from a JSON string.
+         *
+         * @param text textual representation of the value
+         * @param string {@code true} if the value originated from a JSON string
+         */
         private Value(String text, boolean string) {
             this.text = text;
             this.string = string;
         }
 
+        /**
+         * Returns the value's textual content.
+         *
+         * @return the textual representation
+         */
         private String text() {
             return text;
         }
 
+        /**
+         * Reports whether the parsed value was a JSON string.
+         *
+         * @return {@code true} if the value originated from a JSON string
+         */
         private boolean string() {
             return string;
         }

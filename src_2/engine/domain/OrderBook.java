@@ -38,6 +38,13 @@ public class OrderBook {
         loadOrdersFromJson();
     }
 
+    /**
+     * Restores active orders from the persisted JSON file, checking the project-root
+     * data directory before the parent-folder layout. If neither file exists, the
+     * order book remains empty.
+     *
+     * @throws IllegalStateException if the file cannot be read or its contents cannot be parsed
+     */
     private void loadOrdersFromJson() {
         // Look in data/ first, then in exchange-simulator/data/ (when run from the parent folder)
         Path ordersPath = Path.of("data", "orders.json");

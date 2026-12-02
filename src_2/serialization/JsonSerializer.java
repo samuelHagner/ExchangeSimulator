@@ -7,10 +7,21 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+/**
+ * Converts order, acknowledgement, and trade objects to JSON strings for HTTP
+ * responses and persistence.
+ */
 public final class JsonSerializer {
+    /** Prevents instantiation of this utility class. */
     private JsonSerializer() {
     }
 
+    /**
+     * Serializes one order as a JSON object.
+     *
+     * @param order order to serialize
+     * @return the order as a JSON object string
+     */
     public static String orderToJson(Order order) {
         return "{"
                 + "\"order_id\":\"" + order.getOrderId() + "\","
@@ -24,6 +35,12 @@ public final class JsonSerializer {
                 + "}";
     }
 
+    /**
+     * Serializes orders as a JSON array.
+     *
+     * @param orders orders to serialize
+     * @return the orders as a JSON array string
+     */
     public static String ordersToJson(List<Order> orders) {
         StringBuilder json = new StringBuilder("[\n");
         for (int index = 0; index < orders.size(); index++) {
@@ -46,6 +63,12 @@ public final class JsonSerializer {
         return json.append("]\n").toString();
     }
 
+    /**
+     * Serializes trades as a JSON array.
+     *
+     * @param trades trades to serialize
+     * @return the trades as a JSON array string
+     */
     public static String tradesToJson(List<Trade> trades) {
         StringBuilder json = new StringBuilder("[\n");
         for (int index = 0; index < trades.size(); index++) {
@@ -70,6 +93,13 @@ public final class JsonSerializer {
         return json.append("]\n").toString();
     }
 
+    /**
+     * Serializes an order as a request body for the order API.
+     *
+     * @param requestId identifier for this order request
+     * @param order order whose details are sent in the request
+     * @return the request as a JSON object string
+     */
     public static String orderRequestToJson(UUID requestId, Order order) {
         return "{"
                 + "\"request_id\":\"" + requestId + "\","
@@ -81,6 +111,12 @@ public final class JsonSerializer {
                 + "}";
     }
 
+    /**
+     * Serializes an order acknowledgement as a JSON object.
+     *
+     * @param ack acknowledgement to serialize
+     * @return the acknowledgement as a JSON object string
+     */
     public static String orderAckToJson(OrderAck ack) {
         return "{\n"
                 + "  \"request_id\": " + (ack.getRequestId() == null ? "null" : "\"" + ack.getRequestId() + "\"") + ",\n"
@@ -92,10 +128,22 @@ public final class JsonSerializer {
                 + "}\n";
     }
 
+    /**
+     * Serializes an error message as a JSON object.
+     *
+     * @param message error message to serialize
+     * @return a JSON object containing the error message
+     */
     public static String errorToJson(String message) {
         return "{\"error\":" + quote(message) + "}";
     }
 
+    /**
+     * Escapes a string and surrounds it with JSON quotation marks.
+     *
+     * @param value string to quote
+     * @return the escaped string in JSON string-literal form
+     */
     private static String quote(String value) {
         StringBuilder json = new StringBuilder(value.length() + 2).append('"');
         for (int index = 0; index < value.length(); index++) {

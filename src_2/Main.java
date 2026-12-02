@@ -2,6 +2,7 @@
 // java Main 10 - generates 10 orders and writes orders.json and trades.json
 // java Main --simulate [duration-seconds] [interval-millis] - runs an HTTP order event demo
 
+
 import api.Exchange;
 import com.sun.net.httpserver.HttpServer;
 import engine.MatchingEngine;
@@ -12,7 +13,24 @@ import java.time.Duration;
 import java.util.ArrayList;
 import simulator.OrderSimulator;
 
+/**
+ * Main - the entry point for the exchange simulator.
+ *
+ * With no arguments, starts the HTTP server. With one numeric argument,
+ * generates and places that many orders directly. With {@code --simulate},
+ * starts the HTTP server and submits random orders through its API.
+ */
 public class Main {
+    /** Creates the application entry point. */
+    public Main() {
+    }
+
+    /**
+     * Starts the selected simulator mode.
+     *
+     * @param args command-line arguments selecting the server, batch, or HTTP simulation mode
+     * @throws Exception if starting the engine or server, placing orders, or running the simulation fails
+     */
     public static void main(String[] args) throws Exception
     {
         // Mode 1 - HTTP demo that posts random orders for a while
@@ -43,6 +61,14 @@ public class Main {
         new Exchange().start();
     }
 
+    /**
+     * Starts the HTTP server and submits random orders for a configured duration.
+     *
+     * @param args command-line arguments containing {@code --simulate}, an optional duration in seconds,
+     *             and an optional interval in milliseconds
+     * @throws IllegalArgumentException if more than three arguments are supplied
+     * @throws Exception if the server or order event simulation fails
+     */
     private static void runOrderEventDemo(String[] args) throws Exception
     {
         if (args.length > 3)

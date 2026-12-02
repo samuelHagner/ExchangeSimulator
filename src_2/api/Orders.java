@@ -33,16 +33,33 @@ import java.nio.file.Path;
 import java.time.DateTimeException;
 import serialization.JsonSerializer;
 
+/**
+ * Handles requests for the {@code /orders} endpoint.
+ *
+ * GET returns the resting orders as JSON. POST parses and submits a new order
+ * to the shared matching engine, then returns its acknowledgement.
+ */
 public class Orders
 {
     // Same engine instance for every POST, so the order book stays alive
     private final MatchingEngine matchingEngine;
 
+    /**
+     * Creates an orders handler backed by the supplied matching engine.
+     *
+     * @param matchingEngine shared engine used to validate and match submitted orders
+     */
     public Orders(MatchingEngine matchingEngine)
     {
         this.matchingEngine = matchingEngine;
     }
 
+    /**
+     * Routes an HTTP request to the GET or POST handler.
+     *
+     * @param request HTTP exchange to handle
+     * @throws IOException if reading the request or writing the response fails
+     */
     public void handle(HttpExchange request) throws IOException
     {
         String method = request.getRequestMethod();
@@ -61,6 +78,12 @@ public class Orders
         writeResponse(request, 405, "Use GET or POST\n");
     }
 
+    /**
+     * Returns the persisted resting orders, or an empty JSON array if none exist.
+     *
+     * @param request HTTP exchange for the GET request
+     * @throws IOException if the order file cannot be read or the response cannot be written
+     */
     private void getOrders(HttpExchange request) throws IOException
     {
         // Resting orders are written by MatchingEngine. Before the first order the file may be missing or empty.
@@ -82,6 +105,12 @@ public class Orders
         writeResponse(request, 200, ordersJson);
     }
 
+    /**
+     * Parses, validates, and submits an order from the request body.
+     *
+     * @param request HTTP exchange containing the order JSON
+     * @throws IOException if submitting the order or writing the response fails
+     */
     private void placeOrder(HttpExchange request) throws IOException
     {
         // Read the raw JSON body from the client
@@ -108,7 +137,14 @@ public class Orders
         }
     }
 
-    // Send status code and body back to the client
+    /**
+     * Writes a response with a JSON content type and the supplied status and body.
+     *
+     * @param request HTTP exchange receiving the response
+     * @param statusCode HTTP status code to send
+     * @param responseText response body text
+     * @throws IOException if sending the response headers or body fails
+     */
     private static void writeResponse(HttpExchange request, int statusCode, String responseText) throws IOException
     {
         byte[] responseBytes = responseText.getBytes(StandardCharsets.UTF_8);

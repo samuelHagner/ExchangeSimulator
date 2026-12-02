@@ -18,6 +18,9 @@ import java.util.Random;
 import java.util.UUID;
 import serialization.JsonSerializer;
 
+/**
+ * OrderSimulator - generates random orders and sends them to the HTTP API for testing.
+ */
 public class OrderSimulator {
 
     private static final String[] SYMBOLS = { "AAPL", "VOLV-B", "ERIC-B" };
