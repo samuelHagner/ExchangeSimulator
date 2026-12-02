@@ -75,7 +75,7 @@ public class Orders
             return;
         }
 
-        writeResponse(request, 405, "Use GET or POST\n");
+        writeResponse(request, 405, JsonSerializer.errorToJson("Use GET or POST"));
     }
 
     /**
