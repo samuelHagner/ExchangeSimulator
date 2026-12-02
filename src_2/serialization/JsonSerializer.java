@@ -17,25 +17,6 @@ public final class JsonSerializer {
     }
 
     /**
-     * Serializes one order as a JSON object.
-     *
-     * @param order order to serialize
-     * @return the order as a JSON object string
-     */
-    public static String orderToJson(Order order) {
-        return "{"
-                + "\"order_id\":\"" + order.getOrderId() + "\","
-                + "\"account_id\":" + order.getAccountId() + ","
-                + "\"symbol\":" + quote(order.getSymbol()) + ","
-                + "\"side\":\"" + order.getSide().name().toLowerCase(Locale.ROOT) + "\","
-                + "\"price\":" + order.getPrice() + ","
-                + "\"quantity\":" + order.getQuantity() + ","
-                + "\"remaining_quantity\":" + order.getRemainingQuantity() + ","
-                + "\"timestamp\":" + quote(order.getTimestamp().toString())
-                + "}";
-    }
-
-    /**
      * Serializes orders as a JSON array.
      *
      * @param orders orders to serialize
