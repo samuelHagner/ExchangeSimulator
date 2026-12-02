@@ -15,6 +15,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import serialization.JsonSerializer;
 
 /**
  * Handles GET requests for the {@code /trades} endpoint.
@@ -41,7 +42,7 @@ public class Trades
         boolean isGet = "GET".equals(request.getRequestMethod());
         if (isGet == false)
         {
-            writeResponse(request, 405, "Use GET\n");
+            writeResponse(request, 405, JsonSerializer.errorToJson("Use GET"));
             return;
         }
 
